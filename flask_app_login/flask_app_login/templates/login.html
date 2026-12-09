@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Inloggen - Flask Login{% endblock %}
+{% block content %}
+<h2>Inloggen</h2>
+<form method="post">
+  <label for="username">Gebruikersnaam</label><input id="username" name="username" required autocomplete="username">
+  <label for="password">Wachtwoord</label><input id="password" name="password" type="password" required autocomplete="current-password">
+  <button type="submit">Inloggen</button>
+</form>
+<p>Nog geen account? <a href="{{ url_for('signup') }}">Account aanmaken</a></p>
+{% endblock %}

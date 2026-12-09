@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flask App - Brussel</title>
+  <style>
+    body{font-family:Arial,sans-serif;margin:0;background:#f3f6fa;color:#172033}
+    header{background:#17365d;color:white;padding:24px 7%}
+    main{max-width:1000px;margin:28px auto;padding:0 18px}
+    .kaart{background:white;border-radius:12px;padding:22px;margin-bottom:20px;box-shadow:0 2px 12px #17203312}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+    .waarde{background:#f1f5fb;border-radius:8px;padding:14px}
+    .waarde strong{display:block;font-size:1.45rem;margin-top:8px}
+    iframe{width:100%;height:380px;border:0;border-radius:8px}
+    .fout{color:#a12727;background:#fff0f0;padding:12px;border-radius:8px}
+    footer{text-align:center;color:#5d687a;padding:20px}
+  </style>
+</head>
+<body>
+<header><h1>Flask-applicatie</h1><div>Datum, tijd, weer en kaart van Brussel</div></header>
+<main>
+  <section class="kaart">
+    <h2>Huidige datum en tijd</h2>
+    <p>{{ current_time }}</p>
+  </section>
+  <section class="kaart">
+    <h2>Actueel weer in Brussel</h2>
+    {% if weather.error %}<p class="fout">{{ weather.error }}</p>{% else %}
+    <div class="grid">
+      <div class="waarde">Temperatuur<strong>{{ weather.temperature }} °C</strong></div>
+      <div class="waarde">Gevoelstemperatuur<strong>{{ weather.feels_like }} °C</strong></div>
+      <div class="waarde">Luchtvochtigheid<strong>{{ weather.humidity }} %</strong></div>
+      <div class="waarde">Wind<strong>{{ weather.wind_speed }} km/u</strong></div>
+      <div class="waarde">Weersituatie<strong>{{ weather.condition }}</strong></div>
+    </div>
+    {% if weather.time %}<p><small>Gegevens bijgewerkt: {{ weather.time }}</small></p>{% endif %}
+    {% endif %}
+  </section>
+  <section class="kaart">
+    <h2>Kaart van Brussel</h2>
+    <iframe title="Kaart van Brussel" loading="lazy"
+      src="https://maps.google.com/maps?q=Brussels,Belgium&z=13&output=embed"></iframe>
+  </section>
+</main>
+<footer>Python Flask - VENV deployment</footer>
+</body>
+</html>

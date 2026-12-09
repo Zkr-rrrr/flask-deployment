@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Flask Login{% endblock %}
+{% block content %}
+<h2>Welkom, {{ user.username }}!</h2>
+<p>Je bent succesvol ingelogd.</p>
+<table>
+  <tr><td>Gebruikersnaam</td><td>{{ user.username }}</td></tr>
+  <tr><td>Account aangemaakt</td><td>{{ user.account_created }}</td></tr>
+  <tr><td>Laatste login</td><td>{{ user.last_login or 'Nog niet beschikbaar' }}</td></tr>
+  <tr><td>Aantal logins</td><td>{{ user.num_logins }}</td></tr>
+</table>
+<div class="actions">
+  <a href="{{ url_for('change_password') }}">Wachtwoord wijzigen</a>
+  <a href="{{ url_for('logout') }}">Uitloggen</a>
+</div>
+{% endblock %}
