@@ -1,3 +1,4 @@
+
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
@@ -80,11 +81,12 @@ start_app() {
     log "$app_name draait (PID $new_pid). Logbestand: $log_file"
 }
 
-start_app "flask_app" "Flask App" "5050"
-start_app "flask_app_login" "Flask App Login" "5555"
+# De juiste paden volgens de GitHub-repositorystructuur.
+start_app "flask_app/flask_app" "Flask App" "5050"
+start_app "flask_app_login/flask_app_login" "Flask App Login" "5555"
 
 log "Deployment voltooid."
 echo "Flask App:       http://127.0.0.1:5050"
 echo "Flask App Login: http://127.0.0.1:5555"
 echo "Controleer de processen met: ps -ef | grep '[p]ython app.py'"
-echo "Bekijk de logs in flask_app/app.log en flask_app_login/app.log"
+echo "Bekijk de logs in flask_app/flask_app/app.log en flask_app_login/flask_app_login/app.log"
