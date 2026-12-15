@@ -1,0 +1,14 @@
+# Bestanden die niet in het Docker-image horen
+__pycache__/
+*.pyc
+*.pyo
+*.log
+*.pid
+*.db
+.venv/
+venv/
+python_env/
+.git/
+.gitignore
+Dockerfile
+.dockerignore

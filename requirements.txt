@@ -1,0 +1,4 @@
+# Gecombineerde dependencies voor de gedeelde venv (deel 1).
+# Elke applicatie heeft daarnaast een eigen requirements.txt voor haar Docker-image (deel 2).
+Flask>=3.0,<4.0
+requests>=2.31,<3.0

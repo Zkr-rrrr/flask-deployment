@@ -1,0 +1,453 @@
+annotations:
+- border_color: '#00000000'
+  border_style: ''
+  color: '#23619AFF'
+  rotation: 0
+  text_bold: true
+  text_content: ROUTED TOPOLOGY — EXTERNAL / INTERNAL
+  text_font: monospace
+  text_italic: false
+  text_size: 16
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: -650.0
+  y1: -240.0
+  z_index: 1
+- border_color: '#00000000'
+  border_style: ''
+  color: '#455A64FF'
+  rotation: 0
+  text_bold: false
+  text_content: 'External: 10.10.20.0/24 | R1 E0/0: 10.10.20.1
+
+    Internal: 10.123.0.0/24 | R1 E0/1: 10.123.0.1'
+  text_font: monospace
+  text_italic: false
+  text_size: 10
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: -650.0
+  y1: -190.0
+  z_index: 1
+- border_color: '#00000000'
+  border_style: ''
+  color: '#455A64FF'
+  rotation: 0
+  text_bold: false
+  text_content: 'Tiny Core (server-1)
+
+    eth0 10.123.0.252/24'
+  text_font: monospace
+  text_italic: false
+  text_size: 10
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: 390.0
+  y1: -215.0
+  z_index: 1
+- border_color: '#00000000'
+  border_style: ''
+  color: '#455A64FF'
+  rotation: 0
+  text_bold: false
+  text_content: 'Alpine (client-1)
+
+    eth0 10.123.0.253/24'
+  text_font: monospace
+  text_italic: false
+  text_size: 10
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: 390.0
+  y1: -15.0
+  z_index: 1
+- border_color: '#00000000'
+  border_style: ''
+  color: '#455A64FF'
+  rotation: 0
+  text_bold: false
+  text_content: 'Ubuntu (ubuntu-te)
+
+    ens2 10.123.0.254/24'
+  text_font: monospace
+  text_italic: false
+  text_size: 10
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: 390.0
+  y1: 185.0
+  z_index: 1
+- border_color: '#00000000'
+  border_style: ''
+  color: '#23619AFF'
+  rotation: 0
+  text_bold: true
+  text_content: 'Internal nodes gateway: R1 10.123.0.1
+
+    External default route and NAT: not configured (gateway unspecified)'
+  text_font: monospace
+  text_italic: false
+  text_size: 10
+  text_unit: pt
+  thickness: 1
+  type: text
+  x1: -650.0
+  y1: 300.0
+  z_index: 1
+smart_annotations: []
+nodes:
+- boot_disk_size: null
+  configuration:
+  - name: ios_config.txt
+    content: "Building configuration...\n\nCurrent configuration : 4815 bytes\n!\n! Last configuration change at 16:53:17 UTC Tue Dec 8 2026\n!\nversion 26.2\nservice timestamps debug datetime msec\nservice timestamps log datetime msec\n!\nhostname router-1\n!\nboot-start-marker\nboot-end-marker\n!\n!\nno logging console\nno aaa new-model\n!\n!\n!\n!\nip cef\n!\n!\n!\n!\n!\n!\n!\nip domain name cml.local\nlogin on-success log\nno ipv6 cef\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\ncrypto pki trustpoint TP-self-signed-2039810\n enrollment selfsigned\n subject-name cn=IOS-Self-Signed-Certificate-2039810\n revocation-check none\n rsakeypair TP-self-signed-2039810\n hash sha512\n!\n!\ncrypto pki certificate chain TP-self-signed-2039810\n certificate self-signed 01\n  3082042A 30820292 A0030201 02020101 300D0609 2A864886 F70D0101 0D050030\n  2E312C30 2A060355 04031323 494F532D 53656C66 2D536967 6E65642D 43657274\n  69666963 6174652D 32303339 38313030 1E170D32 36313230 38303835 3930325A\n  170D3336 31323037\
+      \ 30383539 30325A30 2E312C30 2A060355 04031323 494F532D\n  53656C66 2D536967 6E65642D 43657274 69666963 6174652D 32303339 38313030\n  8201A230 0D06092A 864886F7 0D010101 05000382 018F0030 82018A02 82018100\n  94070E59 AB96A2ED CA1CCCF0 BE28BAA8 79F0893B 1CF0324A 5F701397 B7381543\n  D8C50A44 106C2540 A9F0A755 C4245D17 46A4249E 39133719 95895867 27CC4292\n  54621C68 37D6DE0E 2918AB2C 2DFB400D BA3405F7 04661237 6F91CD4E 3A6D39DD\n  5550872B 05EEFCE6 0EB98114 3C2A77CD C5477011 1993D575 AB2487C7 5511AED8\n  52996A1E 25C67318 0A6F34C7 22B486A7 E6A5FBFC 08FC97CE 33DB4E25 880FE823\n  9076EE0B 8D0D4E9D 9256BD90 B9F21766 010F8F2C 43A0498B E3ACB16D 0F54249F\n  45722BB4 3A0D82A6 4A460BD4 3589BABA 09A3CD9C 4BBBAFD2 31B743B2 DA72B405\n  B4AA888D 289D8910 0C135228 BF3F735B 8475AC74 E9F6749E 4441677F AD7A3CCD\n  98D61685 B524D5E3 FF587DC2 E6ED71B0 4ED262E1 67E024F2 4F0839DB 439EAF0E\n  606B8B0F 20AB1CAC 38B5BEB2 8464A1AC 313B3374 A8BA8C42 91F46832 A8BA41D6\n  1B8288D0 A08BAB47 29448097 6230F81B 522FD808\
+      \ D2364BBF 30790F60 D0A9D2D4\n  B08E6F74 A8ACF413 557E8610 C02EEFD0 80C45D24 F4665BF4 A06F23C5 1FA066FD\n  02030100 01A35330 51301D06 03551D0E 04160414 88B8C73E 4F3D1D60 8F658FB5\n  1F1B176F 157F3F12 301F0603 551D2304 18301680 1488B8C7 3E4F3D1D 608F658F\n  B51F1B17 6F157F3F 12300F06 03551D13 0101FF04 05300301 01FF300D 06092A86\n  4886F70D 01010D05 00038201 810074C0 9B8B1A14 E167D697 47D01510 2C58B225\n  922542E0 19551236 960569B9 F0E984F2 A897AF19 1EC83263 62005ED3 84A29DBB\n  9528D8AC 3212F11E F0C4B8C9 58A85FC1 7D2687FC 2650C73B 346EDFB3 986F8B71\n  526F8946 6903782A 41AE1B9F 36C249D3 3AC0EA01 F93B20E9 D591CBE1 F8817CBA\n  8C520E85 8926C0E8 778B139F 6AB71EC7 A91E6819 5EB81FA9 6A96B586 AEA20DBB\n  CD2C11C9 9924E0DD 519CC3CA A2771856 9FB8F3BD E384DFCC C17D5790 1ED21777\n  DF43D6A3 B7C40026 FC9AB041 09C97A51 505634DA CC7F828C E73474CB D31950F5\n  0CA41B35 1004E6D6 012A556D 2F02BCBE 16BB6CCD 4AF614BB B0171E90 7C64F370\n  B06E4686 B6159847 8546085D 272C1892 757D2FC7 02F50E44 1832D562 EF23E1AF\n\
+      \  D5FEFC55 B8EE889D DC9AD17C 50011838 F2796621 95E023F5 8D0F6091 51541CFA\n  1CA1834C C1E69060 EFDEEFCC 4689011A 897440F1 321EF2BF B02E2DF0 7CAACEB2\n  734F507D F4FC9F78 6970BD65 C0D20672 0A67D863 7BD3042D A192BBDD 419905A8\n  8B5BA200 8BDD13A4 D5A06EC2 16D4\n  \tquit\n!\n!\nmemory free low-watermark processor 79866\n!\n!\nspanning-tree mode rapid-pvst\n!\n!\nusername cisco privilege 15 secret 9 $9$8SX.ivG8VRt3y.$05hAkifXNxxedI0cdjUnZiuMe8aHPFtUcvZ7Z7W6vGE\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\n!\ninterface Ethernet0/0\n description EXTERNAL - DHCP\n ip address dhcp\n ip nat outside\n!\ninterface Ethernet0/1\n description INTERNAL - SW2 - 10.123.0.0/24\n ip address 10.123.0.1 255.255.255.0\n ip nat inside\n!\ninterface Ethernet0/2\n no ip address\n shutdown\n!\ninterface Ethernet0/3\n no ip address\n shutdown\n!\nip forward-protocol nd\nip forward-protocol udp\nip forward-protocol udp tftp\n!\nip telnet tos C0\nip telnet comport enable\nip telnet comport\
+      \ flow level 16\nip telnet comport receive window 4128\nip telnet comport disconnect delay 0\n!\nip ftp passive\nip http server\nip http secure-server\nip tftp arp-glean\nip tftp blocksize 512\nip nat inside source list NAT_INSIDE interface Ethernet0/0 overload\nip nat inside source static tcp 10.123.0.254 443 interface Ethernet0/0 8443\nip nat inside source static tcp 10.123.0.254 80 interface Ethernet0/0 8080\nip nat inside source static tcp 10.123.0.254 22 interface Ethernet0/0 2222\nip nat inside source static tcp 10.123.0.254 5050 interface Ethernet0/0 50505\nip nat inside source static tcp 10.123.0.254 5555 interface Ethernet0/0 55555\nip route 0.0.0.0 0.0.0.0 dhcp\nip ssh bulk-mode 131072\nip ssh stricthostkeycheck accept-new\n!\nip access-list standard NAT_INSIDE\n 10 permit 10.123.0.0 0.0.0.255\nip rcmd domain-lookup\nno logging btrace\n!\n!\n!\ncontrol-plane\n!\n!\n!\nline con 0\n exec-timeout 0 0\n activation-character 13\n logging synchronous\nline aux 0\n activation-character 13\nline vty 0 4\n exec-timeout 0 0\n activation-character 13\n login local\n\
+      \ transport input ssh\n!\n!\n!\n!\nend"
+  cpu_limit: 60
+  cpus: null
+  data_volume: null
+  hide_links: false
+  id: n0
+  image_definition: null
+  label: router-1
+  node_definition: iol-xe
+  parameters: {}
+  priority: null
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags: []
+  x: -240
+  y: 0
+  interfaces:
+  - id: i0
+    label: Loopback0
+    mac_address: null
+    type: loopback
+  - id: i1
+    label: Ethernet0/0
+    mac_address: null
+    type: physical
+    slot: 0
+  - id: i2
+    label: Ethernet0/1
+    mac_address: null
+    type: physical
+    slot: 1
+  - id: i3
+    label: Ethernet0/2
+    mac_address: null
+    type: physical
+    slot: 2
+  - id: i4
+    label: Ethernet0/3
+    mac_address: null
+    type: physical
+    slot: 3
+- boot_disk_size: null
+  configuration:
+  - name: ios_config.txt
+    content: "Building configuration...\n\nCurrent configuration : 4320 bytes\n!\n! Last configuration change at 16:53:17 UTC Tue Dec 8 2026\n!\nversion 26.2\nservice timestamps debug datetime msec\nservice timestamps log datetime msec\n!\nhostname SW2\n!\nboot-start-marker\nboot-end-marker\n!\n!\nno logging console\nno aaa new-model\n!\n!\n!\n!\nip cef\n!\n!\n!\n!\n!\n!\n!\nip audit notify log\nip audit po max-events 100\nip domain name cml.local\nlogin on-success log\nno ipv6 cef\n!\n!\n!\n!\n!\n!\n!\n!\ncrypto pki trustpoint TP-self-signed-2039809\n enrollment selfsigned\n subject-name cn=IOS-Self-Signed-Certificate-2039809\n revocation-check none\n rsakeypair TP-self-signed-2039809\n hash sha512\n!\n!\ncrypto pki certificate chain TP-self-signed-2039809\n certificate self-signed 01\n  3082042A 30820292 A0030201 02020101 300D0609 2A864886 F70D0101 0D050030\n  2E312C30 2A060355 04031323 494F532D 53656C66 2D536967 6E65642D 43657274\n  69666963 6174652D 32303339 38303930 1E170D32 36313230\
+      \ 38313433 3534365A\n  170D3336 31323037 31343335 34365A30 2E312C30 2A060355 04031323 494F532D\n  53656C66 2D536967 6E65642D 43657274 69666963 6174652D 32303339 38303930\n  8201A230 0D06092A 864886F7 0D010101 05000382 018F0030 82018A02 82018100\n  D9EFAA28 6DAF6EEA A96F2340 FF8ABD8A BEFF8CC2 19B868DF 1DA938B9 9CC0D2BC\n  5FE16861 FFD3A8F9 E035D923 9A4A013A 4B113E7A 6954CE8E FE7173CF F74EFF23\n  DB890DAB B0A12ABE 2E4262D3 E71E7755 0A4617DF D91EDB09 6FB4C145 45A68C00\n  625F00B1 C5563BB5 80913D0A 66E8C55B 569D8102 674793F8 A4C5D89F 8C53A6D6\n  BF0535FC C7ED2061 8FF597B2 8CD04C6F FF41C02F F7E3E031 26578300 047D4375\n  9E2CAB58 BF9FECEA BEB00E28 07A378A7 F4A57AD4 5E66F3A8 F3402EDE 746D7C0B\n  EA846D23 0026F514 41967FD9 4F9F4A31 FC70DDC1 08082543 D6514F32 E69D38FD\n  DFD0A043 C8B889EA CBDBE303 558FC3F2 F0771E2E 17A5495F B5A6CDF1 8246DDA0\n  B30AC797 8FFB61E2 CDD107CE 7E9D0DB1 6544CCA8 C3B9F8B2 C4F2FBDA 2F35B0D5\n  27817E4F D7ECF42E A90DEBC6 97F30C6A A7B14F26 8F5044C6 1417640F 6A4E8657\n\
+      \  DB7F4330 29D07455 D8CD19FE 8A80B084 8E546F1E BB86DAD1 229CF5B9 70263DC0\n  EB851CF4 760F91ED 7FBBBC4C B332CFEF 9280AC08 5EE9074B D2DFAFC0 BBB3C487\n  02030100 01A35330 51301D06 03551D0E 04160414 AD3F0CAA C19CE6DB E0F8FCD2\n  BD854F21 4D6D5BA3 301F0603 551D2304 18301680 14AD3F0C AAC19CE6 DBE0F8FC\n  D2BD854F 214D6D5B A3300F06 03551D13 0101FF04 05300301 01FF300D 06092A86\n  4886F70D 01010D05 00038201 8100D10A A3D7AC2A 54AF5627 DA36FD24 2EFAB371\n  941DC170 FDB0F9F8 F5D07C3D 52096171 324336C2 9BEE8814 1FBF035E 7DA79AF0\n  92891E29 771DFCB4 2380987F 4614885D AB4B4FA1 A2A5AFD0 4311042E 244AE1A0\n  66BD90BC 7F036B86 1CE84697 7CF5B9B7 878FD19B CFC4F06F D10DFA96 5C9B30EA\n  B727BAE7 423EBF1D 8B6D025F 12F763CB ED0579A9 F19C2DDA 07571061 A7AC7D5C\n  56A62103 1E3482B9 E8C89FED 1BE352F6 0BF996CA F638CD74 DEA7F8E0 B9DE1105\n  2BC38253 B112186A BCA73541 A5AEB324 7218BCC7 2C450FC3 058F8ACC 57FBB88C\n  473BA1E7 6C67ED80 ECA88118 2642893A 6CEEB9BF 64BF6D82 6626277E 56C9BD74\n  07F5695E 2161910F\
+      \ 3636C265 3FE993B9 FE1F3285 CDCEEFC6 67D41F3B DCD318A2\n  C2B7C1F1 C88BB7AD B2D4B11F BBC1B503 1853CFE5 3607091B 9A4F84A0 F298EAA9\n  B0D4BC5C 7F7AE024 507B173E 82515FE6 A7208495 9B50DB0E BF5FAD12 2977B9A1\n  449C7C78 79354D57 9818DE97 48C31500 93A8A484 073A8A44 991BA692 27229548\n  7E7CAFC5 B52252C6 7B7CA6C1 CAF1\n  \tquit\n!\n!\nmemory free low-watermark processor 79236\n!\n!\nspanning-tree mode rapid-pvst\nspanning-tree extend system-id\n!\nusername cisco privilege 15 secret 9 $9$vWxRZ65FQo81BU$GsqDh2O3hfcESsgq1HU6QBULsJBS7lREvHRTDIIx38s\n!\nvlan internal allocation policy ascending\n!\n!\n!\n!\n!\n!\n!\ninterface Ethernet0/0\n switchport mode access\n!\ninterface Ethernet0/1\n switchport mode access\n!\ninterface Ethernet0/2\n switchport mode access\n!\ninterface Ethernet0/3\n switchport mode access\n!\ninterface Vlan1\n ip address 10.123.0.251 255.255.255.0\n!\nip default-gateway 10.123.0.1\nip forward-protocol nd\nip forward-protocol udp\nip forward-protocol udp tftp\n!\n!\n\
+      ip ftp passive\nip telnet tos C0\nip telnet comport enable\nip telnet comport flow level 16\nip telnet comport receive window 4128\nip telnet comport disconnect delay 0\nip http server\nip http secure-server\nip tftp arp-glean\nip tftp blocksize 512\nip ssh bulk-mode 131072\nip ssh stricthostkeycheck accept-new\n!\nip rcmd domain-lookup\nno logging btrace\n!\n!\n!\ncontrol-plane\n!\n!\n!\nline con 0\n exec-timeout 0 0\n logging synchronous\nline aux 0\nline vty 0 4\n exec-timeout 0 0\n login local\n transport input ssh\n!\n!\nend"
+  cpu_limit: 75
+  cpus: null
+  data_volume: null
+  hide_links: false
+  id: n1
+  image_definition: null
+  label: SW2
+  node_definition: ioll2-xe
+  parameters: {}
+  priority: null
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags: []
+  x: -40
+  y: 0
+  interfaces:
+  - id: i0
+    label: Loopback0
+    mac_address: null
+    type: loopback
+  - id: i1
+    label: Ethernet0/0
+    mac_address: null
+    type: physical
+    slot: 0
+  - id: i2
+    label: Ethernet0/1
+    mac_address: null
+    type: physical
+    slot: 1
+  - id: i3
+    label: Ethernet0/2
+    mac_address: null
+    type: physical
+    slot: 2
+  - id: i4
+    label: Ethernet0/3
+    mac_address: null
+    type: physical
+    slot: 3
+- boot_disk_size: 8
+  configuration:
+  - name: iosxe_config.txt
+    content: '# this is a shell script which will be sourced at boot
+
+      hostname server-1
+
+      # configurable user account
+
+      USERNAME=cisco
+
+      PASSWORD=cisco
+
+      # no password for tc user by default
+
+      TC_PASSWORD=cisco
+
+
+      # Apply network configuration directly since /opt is read-only during boot
+
+      # Configure eth0 with static IP
+
+      ifconfig eth0 10.123.0.252 netmask 255.255.255.0 up
+
+
+      # Add default route
+
+      route add default gw 10.123.0.1
+
+
+      # Set up DNS
+
+      echo "nameserver 1.1.1.1" > /etc/resolv.conf
+
+      echo "nameserver 8.8.8.8" >> /etc/resolv.conf'
+  cpu_limit: 74
+  cpus: null
+  data_volume: 8
+  hide_links: false
+  id: n2
+  image_definition: null
+  label: server-1
+  node_definition: server
+  parameters: {}
+  priority: null
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: 1024
+  tags: []
+  x: 320
+  y: -200
+  interfaces:
+  - id: i0
+    label: eth0
+    mac_address: null
+    type: physical
+    slot: 0
+- boot_disk_size: 4
+  configuration:
+  - name: node.cfg
+    content: "# This is a shell script which will be sourced at boot\nhostname client-1\n# Configure /etc/network/interfaces for static IP\ncat << EOF > /etc/network/interfaces\nauto lo\niface lo inet loopback\n\nauto eth0\niface eth0 inet static\n    address 10.123.0.253\n    netmask 255.255.255.0\n    gateway 10.123.0.1\nEOF\n\n# Configure /etc/resolv.conf for nameservers\necho \"nameserver 1.1.1.1\" > /etc/resolv.conf\necho \"nameserver 8.8.8.8\" >> /etc/resolv.conf\n\n# Commit changes for persistence across reboots (Alpine specific)\nlbu commit -d \"Initial network configuration\"\n\n# Restart networking service to apply changes\nrc-service networking restart"
+  cpu_limit: 50
+  cpus: 1
+  data_volume: 2
+  hide_links: false
+  id: n3
+  image_definition: null
+  label: client-1
+  node_definition: desktop
+  parameters: {}
+  priority: null
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags: []
+  x: 320
+  y: 0
+  interfaces:
+  - id: i0
+    label: eth0
+    mac_address: null
+    type: physical
+    slot: 0
+- boot_disk_size: 16
+  configuration:
+  - name: user-data
+    content: "#cloud-config\nhostname: ubuntu-te\nmanage_etc_hosts: True\nsystem_info:\n  default_user:\n    name: cisco\n    lock_passwd: false\npassword: cisco\nchpasswd: { expire: False }\nssh_pwauth: True\npackages:\n  - python3\n  - python3-pip\n  - openssh-server\n\nruncmd:\n  - [ sh, -c, 'if [ ! -d /data ]; then mkdir -p /data; fi' ]\n  - [ sh, -c, 'if ! blkid /dev/vdb | grep -q TYPE; then mkfs.ext4 -F /dev/vdb; fi' ]\n  - [ sh, -c, 'if ! grep -q \"/dev/vdb\" /etc/fstab; then echo \"/dev/vdb /data ext4 defaults 0 2\" >> /etc/fstab; fi' ]\n  - [ mount, -a ]\n  - [ chown, 'cisco:cisco', '/data' ]\n  - [ chmod, '755', '/data' ]\n  - [ apt-get, update ]\n  - [ apt-get, install, -y, 'ca-certificates', 'curl', 'gnupg', 'lsb-release' ]\n  - [ sh, -c, 'curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg' ]\n  - [ sh, -c, 'echo \"deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/docker-archive-keyring.gpg]\
+      \ https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable\" | tee /etc/apt/sources.list.d/docker.list > /dev/null' ]\n  - [ apt-get, update ]\n  - [ apt-get, install, -y, 'docker-ce', 'docker-ce-cli', 'containerd.io', 'docker-buildx-plugin', 'docker-compose-plugin' ]\n  - [ mkdir, -p, '/data/docker' ]\n  - [ sh, -c, 'echo \"{\\\"data-root\\\": \\\"/data/docker\\\"}\" > /etc/docker/daemon.json' ]\n  - [ systemctl, enable, docker ]\n  - [ systemctl, restart, docker ]\n  - [ usermod, -aG, docker, cisco ]\n  - [ su, -c, 'newgrp docker', cisco ]\n\n# Optional: Create a welcome message for students\nwrite_files:\n  - path: /data/README.txt\n    content: |\n      Welcome to your CML Ubuntu Lab Node!\n\n      This system has two storage areas:\n      - Root filesystem (/): 4GB for OS and system files\n      - Data volume (/data): 6GB for your projects, files, and Docker containers\n\n      Docker is pre-installed and configured to use /data for container storage.\n      You can\
+      \ store your lab work in /data to avoid filling up the root filesystem.\n\n      Useful commands:\n      - df -h                    # Show disk usage\n      - du -sh /data/*           # Show space used in data directory\n      - docker system df         # Show Docker disk usage\n      - docker system prune      # Clean up unused Docker resources\n\n      Docker usage:\n      - All Docker images and containers are stored in /data/docker\n      - The 'cisco' user can run Docker commands without sudo\n      - Log out and back in after first boot to use Docker\n\n      Happy learning!\n    owner: cisco:cisco\n    permissions: '0644'"
+  - name: network-config
+    content: "network:\n  version: 2\n  ethernets:\n    ens2:\n      dhcp4: false\n      addresses:\n        - 10.123.0.254/24\n      routes:\n        - to: default\n          via: 10.123.0.1\n      nameservers:\n        addresses:\n          - 1.1.1.1\n          - 8.8.8.8"
+  cpu_limit: 90
+  cpus: null
+  data_volume: 6
+  hide_links: false
+  id: n4
+  image_definition: null
+  label: ubuntu-te
+  node_definition: ubuntu
+  parameters: {}
+  priority: null
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags: []
+  x: 320
+  y: 200
+  interfaces:
+  - id: i0
+    label: ens2
+    mac_address: null
+    type: physical
+    slot: 0
+  - id: i1
+    label: ens3
+    mac_address: null
+    type: physical
+    slot: 1
+  - id: i2
+    label: ens4
+    mac_address: null
+    type: physical
+    slot: 2
+  - id: i3
+    label: ens5
+    mac_address: null
+    type: physical
+    slot: 3
+  - id: i4
+    label: ens6
+    mac_address: null
+    type: physical
+    slot: 4
+- boot_disk_size: null
+  configuration:
+  - name: default
+    content: System Bridge
+  cpu_limit: null
+  cpus: null
+  data_volume: null
+  hide_links: false
+  id: n5
+  image_definition: null
+  label: ext-conn-1
+  node_definition: external_connector
+  parameters: {}
+  priority: null
+  pyats:
+    username: null
+    password: null
+    enable_password: null
+  ram: null
+  tags: []
+  x: -520
+  y: 0
+  interfaces:
+  - id: i0
+    label: port
+    mac_address: null
+    type: physical
+    slot: 0
+links:
+- id: l0
+  n1: n2
+  n2: n1
+  i1: i0
+  i2: i2
+  conditioning: {}
+  label: server-1-eth0<->SW2-Ethernet0/1
+- id: l1
+  n1: n3
+  n2: n1
+  i1: i0
+  i2: i3
+  conditioning: {}
+  label: client-1-eth0<->SW2-Ethernet0/2
+- id: l2
+  n1: n4
+  n2: n1
+  i1: i0
+  i2: i4
+  conditioning: {}
+  label: ubuntu-te-ens2<->SW2-Ethernet0/3
+- id: l3
+  n1: n0
+  n2: n1
+  i1: i2
+  i2: i1
+  conditioning: {}
+  label: router-1-Ethernet0/1<->SW2-Ethernet0/0
+- id: l4
+  n1: n0
+  n2: n5
+  i1: i1
+  i2: i0
+  conditioning: {}
+  label: router-1-Ethernet0/0<->ext-conn-1-port
+lab:
+  description: R1 Ethernet0/0 external 10.10.20.1/24, Ethernet0/1 internal 10.123.0.1/24. SW2 and Linux nodes are behind R1. External upstream gateway and NAT are not configured.
+  notes: '# Routed CML topology — router interface update
+
+
+    ## Connections
+
+    - External Connector (System Bridge) -> unmanaged switch -> R1 Ethernet0/0 (10.10.20.1/24)
+
+    - R1 Ethernet0/1 (10.123.0.1/24) -> SW2 Ethernet0/0
+
+    - SW2 VLAN1: 10.123.0.251/24, gateway 10.123.0.1
+
+    - SW2 Ethernet0/1 -> Tiny Core: 10.123.0.252/24
+
+    - SW2 Ethernet0/2 -> Alpine: 10.123.0.253/24
+
+    - SW2 Ethernet0/3 -> Ubuntu ens2: 10.123.0.254/24
+
+
+    ## Verification
+
+    - R1: `show ip interface brief`, `show ip route`, `ping 10.123.0.251`
+
+    - SW2: `show ip interface brief`, `ping 10.123.0.1`
+
+    - Linux: ping 10.123.0.1 and check their default routes
+
+
+    ## Important
+
+    - The external upstream gateway was not supplied. No router default route has been configured.
+
+    - NAT/PAT has not been configured. External internet access for internal hosts requires an appropriate upstream route and, depending on the external network, NAT or return routing.
+
+    - Confirm 10.10.20.1 is not already assigned to another host and that the external bridge really reaches 10.10.20.0/24.
+
+    - Replace the sample Cisco credentials before use on an untrusted network.'
+  title: ThousandEyes-Splunk | Flask App 002 (venv + Docker, 2 apps)
+  node_staging:
+    enabled: false
+    start_remaining: true
+    abort_on_failure: false
+  version: 0.3.1

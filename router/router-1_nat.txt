@@ -1,0 +1,53 @@
+! =============================================================================
+! router-1 (IOL-XE) - NAT-configuratie voor de Flask-deployment in CML Free
+!   Ethernet0/0 = EXTERN (DHCP via External Connector, System Bridge)
+!   Ethernet0/1 = INTERN 10.123.0.1/24 (SW2 -> server-1, client-1, ubuntu-te)
+! Plakken in de console van router-1:  enable -> configure terminal -> ...
+! =============================================================================
+interface Ethernet0/0
+ description EXTERNAL - DHCP
+ ip address dhcp
+ ip nat outside
+ no shutdown
+!
+interface Ethernet0/1
+ description INTERNAL - SW2 - 10.123.0.0/24
+ ip address 10.123.0.1 255.255.255.0
+ ip nat inside
+ no shutdown
+!
+! --- Dynamic NAT (PAT / overload): intern netwerk -> internet ---------------------
+ip access-list standard NAT_INSIDE
+ 10 permit 10.123.0.0 0.0.0.255
+!
+ip nat inside source list NAT_INSIDE interface Ethernet0/0 overload
+!
+! --- Static PAT (port forwarding): extern -> ubuntu-te 10.123.0.254 ----------------
+!     extern poort  -> intern IP:poort      dienst
+!     2222          -> 10.123.0.254:22      SSH (automatische deployment vanaf de pc)
+!     50505         -> 10.123.0.254:5050    flask_app        (5050 is gereserveerd in CML)
+!     55555         -> 10.123.0.254:5555    flask_app_login  (NIEUW)
+ip nat inside source static tcp 10.123.0.254 22   interface Ethernet0/0 2222
+ip nat inside source static tcp 10.123.0.254 5050 interface Ethernet0/0 50505
+ip nat inside source static tcp 10.123.0.254 5555 interface Ethernet0/0 55555
+!
+! --- Default route via de DHCP-gateway ---------------------------------------------
+ip route 0.0.0.0 0.0.0.0 dhcp
+!
+end
+!
+! Opslaan:          write memory
+!
+! =============================================================================
+! VERIFICATIE (show-commando's)
+! =============================================================================
+! show ip interface brief              -> extern IP op Ethernet0/0 (nodig voor de pc)
+! show ip route                        -> default route via DHCP-gateway
+! show ip nat translations             -> statische regels + dynamische vertalingen
+! show ip nat statistics               -> inside/outside interfaces, hits
+! ping 8.8.8.8 source Ethernet0/1      -> NAT naar internet werkt
+!
+! Na een test vanaf de pc (curl http://<extern-IP>:55555) zie je in
+! show ip nat translations een regel zoals:
+! Pro  Inside global         Inside local          Outside local         Outside global
+! tcp  <extern-IP>:55555     10.123.0.254:5555     <pc-IP>:xxxxx         <pc-IP>:xxxxx

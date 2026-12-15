@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+# Virtuele omgevingen (de venv hoort niet in de repository)
+python_env/
+venv/
+.venv/
+# Runtime-bestanden
+*.log
+*.pid
+*.db
