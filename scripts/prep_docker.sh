@@ -34,6 +34,10 @@ if ! command -v docker >/dev/null 2>&1; then
 else
     log "Docker is al geïnstalleerd: $(docker --version)"
 fi
+# buildx = BuildKit-builder (de legacy builder is deprecated)
+if ! docker buildx version >/dev/null 2>&1; then
+    ontbrekend+=(docker-buildx)
+fi
 
 # De root-schijf van ubuntu-te is klein (±3 GB); het datavolume /data is groter.
 # Images en containers daarom op /data/docker bewaren (voor Docker start).

@@ -40,7 +40,7 @@ if [[ "$HOST" == "127.0.0.1" ]]; then
         sudo -n docker ps --filter "name=flask-app" --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
     fi
     echo "--- venv-processen"
-    pgrep -af "app.py" || echo "  (geen venv-processen)"
+    pgrep -af "flask_deploy/venv/bin/python" || echo "  (geen venv-processen)"
 fi
 
 echo "=== Resultaat: $OK OK, $NOK FOUT ==="
