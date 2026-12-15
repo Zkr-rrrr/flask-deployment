@@ -77,9 +77,23 @@ Na de aanpassing: storage `overlay2` in `/data/docker`, root-schijf terug naar 8
 | Commando | Verwacht | Resultaat |
 |---|---|---|
 | `wget -qO- http://10.123.0.254:5050/health` | JSON met `"mode":"docker"` | ✅ `{"app":"flask_app","mode":"docker","status":"ok","version":"1.1"}` |
+| `wget -qO- http://10.123.0.254:5555/health` | JSON met `"mode":"docker"` | ✅ `{"app":"flask_app_login","mode":"docker","status":"ok","version":"1.0"}` |
 | `lynx http://10.123.0.254:5555` | loginpagina | |
 
-## 6. Conclusie
+## 6. Automatisch herstarten (restart policy)
+
+Op ubuntu-te: `sudo pkill -9 -f "^python app.py"` (alle Flask-processen in de containers gekild).
+
+| Controle | Resultaat |
+|---|---|
+| Na ± 5 s | ✅ nieuwe PID's, beide containers `running`, `RestartCount` +1 |
+| `/health` op 5050 en 5555 | ✅ beide antwoorden opnieuw |
+
+Verklaring: `docker run --restart unless-stopped`. Stopt het hoofdproces van de container (crash of
+`kill`), dan start de Docker-daemon de container automatisch opnieuw, ook na een reboot (service
+`enabled`). Een bewuste `docker stop`/`docker kill` wordt gerespecteerd en niet herstart.
+
+## 7. Conclusie
 
 Beide applicaties worden volledig automatisch en reproduceerbaar vanuit GitHub gedeployed met
 één commando vanaf de pc, zowel in een Python venv als in Docker-containers. Ze zijn intern en
