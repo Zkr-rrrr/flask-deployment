@@ -8,7 +8,7 @@ from flask import Flask, jsonify, render_template
 app = Flask(__name__)
 
 # Versienummer: verhoog dit bij elke wijziging om een nieuwe deployment aan te tonen.
-APP_VERSION = "1.0"
+APP_VERSION = "1.1"
 # venv of docker: wordt door het deploymentscript ingesteld.
 DEPLOY_MODE = os.environ.get("DEPLOY_MODE", "lokaal")
 
