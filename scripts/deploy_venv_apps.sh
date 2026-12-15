@@ -106,6 +106,25 @@ done
 
 log "Deployment voltooid. Luisterende poorten:"
 ss -ltn | awk 'NR==1 || /:(5050|5555) /'
-log "Intern:  http://10.123.0.254:5050  en  http://10.123.0.254:5555"
+
+# SQLite-database van flask_app_login controleren.
+# Wachtwoorden en password_hash worden bewust niet weergegeven.
+DB_FILE="$DATA_DIR/login.db"
+for _ in {1..10}; do [[ -f "$DB_FILE" ]] && break; sleep 1; done
+[[ -f "$DB_FILE" ]] || fail "login.db werd niet aangemaakt in $DATA_DIR."
+"$PYTHON" - "$DB_FILE" <<'PY' || fail "Databasecontrole mislukt."
+import sqlite3, sys
+con = sqlite3.connect(sys.argv[1])
+tabellen = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+if "users" not in tabellen:
+    sys.exit("[DATABASE] De tabel 'users' bestaat niet.")
+users = con.execute("SELECT username, account_created, last_login, num_logins FROM users").fetchall()
+print(f"[DATABASE] {sys.argv[1]}: tabel users OK, {len(users)} gebruiker(s)")
+for u in users:
+    print(f"[DATABASE]   {u[0]} | aangemaakt {u[1]} | laatste login {u[2]} | logins {u[3]}")
+con.close()
+PY
+
+log "Intern: http://10.123.0.254:5050  en  http://10.123.0.254:5555"
 log "Extern:  http://<extern IP router-1>:50505  en  :55555"
 log "Logs:    $LOG_DIR | stoppen: scripts/stop_venv_apps.sh"
