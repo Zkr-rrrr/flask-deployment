@@ -72,11 +72,11 @@ Na de aanpassing: storage `overlay2` in `/data/docker`, root-schijf terug naar 8
 | Pagina | ✅ footer "versie 1.1 · deployment: docker", nieuwe ondertitel zichtbaar |
 | flask_app_login | ✅ ongewijzigd `1.0`, accounts behouden |
 
-## 5. Interne client (client-1, Alpine) – zelf uit te voeren in de CML-console
+## 5. Interne client (client-1, Alpine 10.123.0.253) – CML-console
 
 | Commando | Verwacht | Resultaat |
 |---|---|---|
-| `wget -qO- http://10.123.0.254:5050/health` | JSON met `"mode":"docker"` | |
+| `wget -qO- http://10.123.0.254:5050/health` | JSON met `"mode":"docker"` | ✅ `{"app":"flask_app","mode":"docker","status":"ok","version":"1.1"}` |
 | `lynx http://10.123.0.254:5555` | loginpagina | |
 
 ## 6. Conclusie
