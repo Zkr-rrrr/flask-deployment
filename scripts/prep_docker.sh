@@ -34,6 +34,16 @@ if ! command -v docker >/dev/null 2>&1; then
 else
     log "Docker is al geïnstalleerd: $(docker --version)"
 fi
+
+# De root-schijf van ubuntu-te is klein (±3 GB); het datavolume /data is groter.
+# Images en containers daarom op /data/docker bewaren (voor Docker start).
+if mountpoint -q /data && [[ ! -f /etc/docker/daemon.json ]]; then
+    log "Docker-opslag instellen op /data/docker (data-root)..."
+    sudo -n mkdir -p /etc/docker /data/docker
+    echo '{ "data-root": "/data/docker" }' | sudo -n tee /etc/docker/daemon.json >/dev/null
+    if systemctl is-active --quiet docker; then sudo -n systemctl restart docker; fi
+fi
+
 if ((${#ontbrekend[@]})); then
     log "Installeren: ${ontbrekend[*]}"
     sudo -n apt-get update -qq
