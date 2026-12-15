@@ -80,7 +80,26 @@ Na de aanpassing: storage `overlay2` in `/data/docker`, root-schijf terug naar 8
 | `wget -qO- http://10.123.0.254:5555/health` | JSON met `"mode":"docker"` | ✅ `{"app":"flask_app_login","mode":"docker","status":"ok","version":"1.0"}` |
 | `lynx http://10.123.0.254:5555` | loginpagina | |
 
-## 6. Automatisch herstarten (restart policy)
+## 6. Automatisch herstarten na een kill (zonder menselijke tussenkomst)
+
+### 6a. venv – systemd-services met `Restart=always`
+
+`deploy_venv_apps.sh` maakt van elke app een systemd-service (`/etc/systemd/system/flask_app.service`
+en `flask_app_login.service`) met `Restart=always`, `RestartSec=2`, `StartLimitIntervalSec=0`, en `enable`.
+
+Test op ubuntu-te: `sudo kill -9` op beide venv-processen (PID 10084 en 10253).
+
+| Controle | Resultaat |
+|---|---|
+| 1 s na de kill | ✅ app onbereikbaar (HTTP `000`) – het proces is echt dood |
+| 5 s na de kill | ✅ nieuwe PID's 10479 en 10480, `ActiveState=active`, `NRestarts=1` |
+| `/health` intern en extern (`:50505`, `:55555`) | ✅ beide antwoorden opnieuw, `"mode":"venv"` |
+| `journalctl -u flask_app` | ✅ `Main process exited, code=killed, status=9/KILL` → `Scheduled restart job` → `Started` |
+
+Bewust stoppen: `scripts/stop_venv_apps.sh` (`systemctl disable --now`).
+Na een reboot starten beide services automatisch (`WantedBy=multi-user.target`).
+
+### 6b. Docker – restart policy
 
 Op ubuntu-te: `sudo pkill -9 -f "^python app.py"` (alle Flask-processen in de containers gekild).
 
