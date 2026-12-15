@@ -37,7 +37,7 @@ echo "--- flask_app"
 PAGINA="$(curl -fsS --max-time 20 "$APP/" 2>/dev/null || true)"
 check "hoofdpagina geladen" grep -q "Flask-applicatie" <<<"$PAGINA"
 check "weergegevens opgehaald (server heeft internet via NAT)" grep -q "Temperatuur" <<<"$PAGINA"
-echo "         $(grep -o 'versie [^<]*' <<<"$PAGINA" | head -1 | sed 's/&middot;/-/g')"
+echo "         $(grep -o 'versie [0-9][^<]*' <<<"$PAGINA" | head -1 | sed 's/&middot;/-/g')"
 
 echo "--- flask_app_login: signup -> login -> dashboard -> logout"
 JAR="$(mktemp)"; trap 'rm -f "$JAR"' EXIT

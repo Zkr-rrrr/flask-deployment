@@ -41,10 +41,14 @@ fi
 
 # De root-schijf van ubuntu-te is klein (±3 GB); het datavolume /data is groter.
 # Images en containers daarom op /data/docker bewaren (voor Docker start).
-if mountpoint -q /data && [[ ! -f /etc/docker/daemon.json ]]; then
-    log "Docker-opslag instellen op /data/docker (data-root)..."
+# Docker 29 gebruikt standaard de containerd image store, die images in
+# /var/lib/containerd (root-schijf) zet, ongeacht data-root. Met
+# containerd-snapshotter=false komt alles (overlay2) echt in /data/docker.
+if mountpoint -q /data && ! grep -qs containerd-snapshotter /etc/docker/daemon.json; then
+    log "Docker-opslag instellen op /data/docker (data-root, overlay2)..."
     sudo -n mkdir -p /etc/docker /data/docker
-    echo '{ "data-root": "/data/docker" }' | sudo -n tee /etc/docker/daemon.json >/dev/null
+    echo '{ "data-root": "/data/docker", "features": { "containerd-snapshotter": false } }' \
+        | sudo -n tee /etc/docker/daemon.json >/dev/null
     if systemctl is-active --quiet docker; then sudo -n systemctl restart docker; fi
 fi
 
@@ -52,6 +56,7 @@ if ((${#ontbrekend[@]})); then
     log "Installeren: ${ontbrekend[*]}"
     sudo -n apt-get update -qq
     sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${ontbrekend[@]}"
+    sudo -n apt-get clean   # gedownloade .deb-bestanden verwijderen (root-schijf is klein)
 fi
 
 # --- 3. Docker-service activeren en starten ----------------------------------------
