@@ -1,85 +1,88 @@
 # Testprocedure en testresultaten
 
-De scripts bewaren hun uitvoer automatisch in [`testresultaten/`](testresultaten/):
-`deploy_venv_*.log`, `deploy_docker_*.log` en `test_extern_*.log`.
-Vul de tabellen hieronder aan met wat je tijdens de demo ziet (✅ / ❌ + opmerking).
+Omgeving: **CML Free 2.10** in VMware Workstation (NAT-netwerk VMnet8 192.168.45.0/24).
+Beheerstation: Windows-pc (192.168.45.1, Git Bash). Server: ubuntu-te (Ubuntu 24.04.4 LTS).
+Datum: **15-12-2026** · extern IP router-1: **192.168.45.134**
 
-Router-IP tijdens de test: `________________` · Datum: `____________`
-
----
-
-## 0. Lokale test (Windows-pc) – uitgevoerd op 15-12-2026
-
-Beide apps lokaal gestart in een venv, daarna `client/test_extern.sh` tegen `127.0.0.1`:
-
-```
---- Static PAT
-  [OK]   HTTP 127.0.0.1:5050 (/health)   {"app":"flask_app","status":"ok","version":"1.0"}
-  [OK]   HTTP 127.0.0.1:5555 (/health)   {"app":"flask_app_login","status":"ok","version":"1.0"}
---- flask_app
-  [OK]   hoofdpagina geladen
-  [OK]   weergegevens opgehaald
---- flask_app_login: signup -> login -> dashboard -> logout
-  [OK]   signup-pagina
-  [OK]   account aanmaken
-  [OK]   inloggen en dashboard tonen
-  [OK]   foutief wachtwoord wordt geweigerd
-  [OK]   uitloggen
-```
-(De SSH-test faalde lokaal, zoals verwacht: er is geen CML-server op 127.0.0.1.)
+De scripts bewaren hun volledige uitvoer automatisch in [`testresultaten/`](testresultaten/)
+(`deploy_venv_*.log`, `deploy_docker_*.log`, `test_extern_*.log`).
 
 ---
 
 ## 1. Netwerk (router-1)
 
-| Test | Commando | Verwacht | Resultaat |
-|---|---|---|---|
-| Extern IP | `show ip interface brief` | E0/0 heeft een DHCP-adres | |
-| Default route | `show ip route` | `S* 0.0.0.0/0` via DHCP-gateway | |
-| NAT-regels | `show running-config \| include nat` | overload + 3 static (2222, 50505, 55555) | |
-| Internet vanaf ubuntu-te | `ping -c 3 8.8.8.8` (op ubuntu-te) | 0% packet loss | |
-| Dynamische vertaling | `show ip nat translations` na de ping | `icmp <extern-IP>:x 10.123.0.254:x` | |
-| Statische vertaling | `show ip nat translations` na test vanaf pc | `tcp <extern-IP>:50505 10.123.0.254:5050` | |
-
-## 2. Deel 1 – venv
-
-| Test | Commando | Verwacht | Resultaat |
-|---|---|---|---|
-| Prep-script | `./client/deploy.sh venv` (stap prep) | Flask- en requests-versie getoond | |
-| Prep-script opnieuw (idempotent) | `bash ~/flask_deploy/repo/scripts/prep_venv.sh` | "venv bestaat al", geen fouten | |
-| Apps actief | `ss -lntp \| grep -E ':(5050\|5555)'` | 2× `python` LISTEN | |
-| Intern (server) | `scripts/test_intern.sh` | alle checks OK, mode `venv` | |
-| Intern (client-1) | `wget -qO- http://10.123.0.254:5555/health` | JSON met `"mode":"venv"` | |
-| Extern | `./client/test_extern.sh` | alle checks OK | |
-| Browser | `http://<router-IP>:50505` en `:55555` | pagina's + footer "deployment: venv" | |
-| Tweede deployment | `./client/deploy.sh venv` opnieuw | oude PID gestopt, nieuwe gestart | |
-
-## 3. Deel 2 – Docker
-
-| Test | Commando | Verwacht | Resultaat |
-|---|---|---|---|
-| Prep-script | `./client/deploy.sh docker` (stap prep) | service active/enabled, hello-world OK | |
-| Images | `sudo docker images \| grep flask` | `flask-app`, `flask-app-login` (latest + commit) | |
-| Containers | `sudo docker ps` | 2 containers `Up`, `0.0.0.0:5050->5050/tcp`, `0.0.0.0:5555->5555/tcp` | |
-| Port mapping | `sudo docker container port flask-app` | `5050/tcp -> 0.0.0.0:5050` | |
-| Intern | `scripts/test_intern.sh` | alle checks OK, mode `docker` | |
-| Extern | `./client/test_extern.sh` | alle checks OK, host = container-ID | |
-| Persistente accounts | account aanmaken → `deploy.sh docker` → inloggen | login werkt nog (volume) | |
-| Herstart server | `sudo reboot` → `sudo docker ps` | containers starten automatisch (restart policy) | |
-
-## 4. Gewijzigde app opnieuw deployen (deel 2, stap 6)
-
-1. In `flask_app/app.py`: `APP_VERSION = "1.0"` → `"1.1"` (en bv. een tekst in `templates/index.html`).
-2. `git commit -am "flask_app versie 1.1" && git push`
-3. `./client/deploy.sh docker`
-
-| Controle | Verwacht | Resultaat |
+| Test | Commando | Resultaat |
 |---|---|---|
-| Uitvoer "versie:" bij ophalen | nieuwe commit-hash en boodschap | |
-| `curl http://<router-IP>:50505/health` | `"version":"1.1"` | |
-| `sudo docker images flask-app` | nieuwe tag met de nieuwe commit | |
-| Footer van de pagina | "versie 1.1 · deployment: docker" | |
+| Extern IP | `show ip interface brief` | ✅ Ethernet0/0 `192.168.45.134` (DHCP via External Connector, **System Bridge**) |
+| NAT-regels | `show ip nat translations` | ✅ static `2222→22`, `50505→5050`, `55555→5555` naar 10.123.0.254 |
+| Dynamic NAT (PAT) | `ping 8.8.8.8` op ubuntu-te | ✅ 0% packet loss (± 10 ms) |
+| DNS | `getent hosts github.com` op ubuntu-te | ✅ |
+| Static PAT SSH | pc → `192.168.45.134:2222` | ✅ banner `OpenSSH_9.6p1 Ubuntu` (ubuntu-te, niet router-1) |
 
-## 5. Conclusie
+**Probleem en oplossing**: in het oorspronkelijke lab stond ext-conn-1 in **NAT-modus**. router-1 kreeg
+dan `192.168.255.225`, een netwerk dat alleen binnen de CML-VM bestaat: de pc kon de Static PAT-poorten
+niet bereiken (timeouts). Na het omzetten van ext-conn-1 naar **System Bridge** kreeg router-1
+`192.168.45.134` op hetzelfde VMware-netwerk als de pc. Daarnaast verwijderd: een 1:1 static NAT
+(`10.123.0.254 → 192.168.255.81`) die conflicteerde met de Static PAT-regels, en een NAT-regel die
+naar een onbestaande ACL `NAT_INSIDE` verwees.
 
-_(Kort: wat werkte, welke problemen kwam je tegen en hoe heb je ze opgelost?)_
+## 2. Deel 1 – venv (`./client/deploy.sh venv`, 27 s)
+
+| Test | Resultaat |
+|---|---|
+| Laatste versie ophalen | ✅ `git clone` naar `~/flask_deploy/repo` |
+| Prep-script | ✅ venv in `~/flask_deploy/venv`, Flask 3.1.3, requests 2.34.2 |
+| Apps actief | ✅ 2× `python` LISTEN op 0.0.0.0:5050 en 0.0.0.0:5555 (PID-bestanden in `~/flask_deploy/run`) |
+| SQLite-controle | ✅ `login.db`: tabel `users` OK |
+| Interne test (server) | ✅ **7/7** – `/health` → `"mode":"venv"` |
+| Externe test (pc) | ✅ **10/10** – incl. signup → login → dashboard → fout wachtwoord geweigerd → logout |
+
+## 3. Deel 2 – Docker (`./client/deploy.sh docker`)
+
+| Test | Resultaat |
+|---|---|
+| Prep-script | ✅ Docker 29.1.3 geïnstalleerd (docker.io + docker-buildx), service `active / enabled`, `hello-world` OK |
+| Images | ✅ `flask-app` en `flask-app-login`, tags `latest` + git-commit |
+| Containers | ✅ `0.0.0.0:5050->5050/tcp`, `0.0.0.0:5555->5555/tcp`, `--restart unless-stopped` |
+| venv-versie gestopt | ✅ automatisch, om de poorten vrij te maken |
+| Interne test (server) | ✅ **7/7** – `/health` → `"mode":"docker"` |
+| Externe test (pc) | ✅ **10/10** – footer toont container-ID als hostnaam |
+| Persistente accounts | ✅ account `test_172750` (aangemaakt vóór de nieuwe deployment) bestaat nog na het vervangen van de container (volume `flask-login-data`) |
+
+**Probleem en oplossing**: Docker was niet geïnstalleerd (cloud-init van het lab had het niet gedaan)
+en de root-schijf van ubuntu-te is klein (2,9 GB). De eerste installatie duurde ± 10 min (download
+± 150 KB/s). Docker 29 bewaart images standaard in de containerd image store
+(`/var/lib/containerd`, root-schijf) ondanks `data-root`, waardoor `/` tot 94 % vol liep.
+Oplossing in `prep_docker.sh`: `"features": {"containerd-snapshotter": false}` in
+`/etc/docker/daemon.json` (overlay2 echt op `/data/docker`) en `apt-get clean`.
+Na de aanpassing: storage `overlay2` in `/data/docker`, root-schijf terug naar 80 % (607 MB vrij),
+`/var/lib/containerd` 1 MB. Opnieuw gedeployed in 97 s: intern 7/7, extern 10/10, accounts behouden.
+
+## 4. Gewijzigde app opnieuw deployen
+
+1. `flask_app/app.py`: `APP_VERSION = "1.0"` → `"1.1"` en nieuwe ondertitel in `templates/index.html`
+2. `git commit -am "flask_app versie 1.1 ..." && git push` → commit `584b3a5`
+3. `./client/deploy.sh docker` (119 s, Docker was al aanwezig)
+
+| Controle | Resultaat |
+|---|---|
+| Ophalen toont nieuwe commit | ✅ `versie: 584b3a5 - flask_app versie 1.1` |
+| Nieuw image | ✅ `flask-app:584b3a5` gebouwd, vorige container gestopt en verwijderd |
+| `/health` vóór / na | ✅ `"version":"1.0"` → `"version":"1.1"` |
+| Pagina | ✅ footer "versie 1.1 · deployment: docker", nieuwe ondertitel zichtbaar |
+| flask_app_login | ✅ ongewijzigd `1.0`, accounts behouden |
+
+## 5. Interne client (client-1, Alpine) – zelf uit te voeren in de CML-console
+
+| Commando | Verwacht | Resultaat |
+|---|---|---|
+| `wget -qO- http://10.123.0.254:5050/health` | JSON met `"mode":"docker"` | |
+| `lynx http://10.123.0.254:5555` | loginpagina | |
+
+## 6. Conclusie
+
+Beide applicaties worden volledig automatisch en reproduceerbaar vanuit GitHub gedeployed met
+één commando vanaf de pc, zowel in een Python venv als in Docker-containers. Ze zijn intern en
+extern (via Static PAT) bereikbaar, en een gewijzigde versie wordt na een `git push` met één
+nieuwe deployment live gezet. De grootste problemen zaten niet in de applicaties maar in de
+omgeving: het externe netwerk van CML (NAT- vs. bridge-modus) en de beperkte schijfruimte van de server.
