@@ -38,6 +38,11 @@ fi
 
 # --- 1. venv-versies uit deel 1 stoppen -----------------------------------------
 for naam in flask_app flask_app_login; do
+    # systemd-service uit deel 1 stoppen en uitschakelen (anders herstart ze en bezet ze de poort)
+    if [[ -f "/etc/systemd/system/$naam.service" ]] && systemctl is-enabled --quiet "$naam" 2>/dev/null; then
+        log "venv-service $naam stoppen en uitschakelen..."
+        sudo -n systemctl disable --now "$naam" >/dev/null 2>&1 || true
+    fi
     pidfile="$BASE_DIR/run/$naam.pid"
     if [[ -f "$pidfile" ]]; then
         pid="$(cat "$pidfile" 2>/dev/null || true)"

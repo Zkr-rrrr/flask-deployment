@@ -39,7 +39,12 @@ if [[ "$HOST" == "127.0.0.1" ]]; then
         echo "--- Docker-containers"
         sudo -n docker ps --filter "name=flask-app" --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
     fi
-    echo "--- venv-processen"
+    echo "--- venv-processen (systemd)"
+    for s in flask_app flask_app_login; do
+        if systemctl is-active --quiet "$s" 2>/dev/null; then
+            echo "  $s: $(systemctl show -p ActiveState -p MainPID -p NRestarts "$s" | paste -sd' ')"
+        fi
+    done
     pgrep -af "flask_deploy/venv/bin/python" || echo "  (geen venv-processen)"
 fi
 
