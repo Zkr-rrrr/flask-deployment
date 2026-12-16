@@ -170,7 +170,12 @@ flask-deployment/
 │   ├── stop_venv_apps.sh
 │   ├── prep_docker.sh          # deel 2: folders, Docker installeren/activeren/testen
 │   ├── deploy_docker_apps.sh   # deel 2: build, oude containers vervangen, nieuwe starten
-│   └── test_intern.sh          # interne end-to-end test
+│   ├── test_intern.sh          # interne end-to-end test
+│   └── unit_tests.sh           # unit tests vóór elke deployment (stopt bij een fout)
+├── tests/                      # unit tests (Python unittest)
+│   ├── test_flask_app.py       # weer-functies (met nep-API) + routes
+│   ├── test_flask_app_login.py # signup, login, hash, logout, wachtwoord wijzigen
+│   └── helpers.py
 ├── client/                     # draaien OP DE WINDOWS-PC (Git Bash)
 │   ├── deploy.conf             # router-IP, poorten, repo-URL
 │   ├── setup_ssh.sh            # eenmalig: SSH-sleutel + sudo zonder wachtwoord
@@ -319,6 +324,29 @@ Accounts in `flask_app_login` blijven bewaard, omdat `login.db` in het Docker-vo
 | Interne client (client-1, Alpine) | `wget -qO- http://10.123.0.254:5050/health` · `lynx http://10.123.0.254:5555` |
 | Extern (Windows-pc) | `./client/test_extern.sh` (beide modi) of in de browser `http://<router-IP>:50505`, `:55555` (venv), `:50506`, `:55556` (Docker) |
 | Router-1 | `show ip nat translations` · `show ip nat statistics` |
+
+### Unit tests (Python `unittest`)
+
+De testpiramide: de meeste tests zijn **unit tests**. Ze testen kleine stukjes code (functies,
+routes) zonder echte server, zonder internet en met een tijdelijke database.
+
+| Bestand | Wat wordt getest |
+|---|---|
+| `tests/test_flask_app.py` (8 tests) | `beschrijf_weer()`, `haal_weer_op()` met een **nep-API** (`unittest.mock`), `/health`, hoofdpagina, 404 |
+| `tests/test_flask_app_login.py` (13 tests) | tabel `users`, signup, **wachtwoord gehasht**, dubbele gebruiker, te kort wachtwoord, geldige/ongeldige login, dashboard vraagt login, logout, wachtwoord wijzigen |
+
+```bash
+# lokaal of op de server, in de map van de repository, met Flask geïnstalleerd
+python -m unittest discover -s tests -v          # 21 tests -> OK
+python -m unittest tests/test_flask_app_login.py # één bestand
+# op de server (gebruikt de venv, of anders een tijdelijke container)
+bash ~/flask_deploy/repo/scripts/unit_tests.sh
+```
+Uitvoer: één `.` per geslaagde test, `F` bij een fout, `E` bij een crash.
+
+**CI in de deployment:** `client/deploy.sh` voert `scripts/unit_tests.sh` uit **vóór** de apps
+gestart of de images gebouwd worden. Faalt één test, dan stopt de deployment (`set -e`) en blijft
+de vorige versie draaien.
 
 Uitgebreide procedure en resultaten: [`docs/TESTS.md`](docs/TESTS.md).
 Reflectievragen: [`docs/REFLECTIE.md`](docs/REFLECTIE.md).

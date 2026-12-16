@@ -5,12 +5,14 @@
 #   ./client/deploy.sh venv   [ROUTER_IP]   -> DEEL 1: Python venv
 #       1. laatste versie ophalen uit GitHub (git clone / fetch + reset)
 #       2. prep-script uitvoeren            (scripts/prep_venv.sh)
-#       3. beide apps starten in de venv     (scripts/deploy_venv_apps.sh)
+#       3. unit tests (unittest)            (scripts/unit_tests.sh)  -> stopt bij een fout
+#       4. beide apps starten in de venv     (scripts/deploy_venv_apps.sh)
 #
 #   ./client/deploy.sh docker [ROUTER_IP]   -> DEEL 2: Docker (draait NAAST venv: hostpoorten 5051/5556)
 #       1. prep-script uitvoeren            (scripts/prep_docker.sh)
 #       2. laatste versie ophalen uit GitHub
-#       3. images bouwen, oude containers stoppen/verwijderen, nieuwe starten
+#       3. unit tests (unittest)            (scripts/unit_tests.sh)  -> stopt bij een fout
+#       4. images bouwen, oude containers stoppen/verwijderen, nieuwe starten
 #                                            (scripts/deploy_docker_apps.sh)
 #
 # Tot slot worden beide apps extern getest (client/test_extern.sh).
@@ -66,6 +68,8 @@ if [[ "$MODE" == "venv" ]]; then
     ophalen
     stap "Prep-script uitvoeren (venv)"
     remote "bash ~/flask_deploy/repo/scripts/prep_venv.sh"
+    stap "Unit tests (unittest) - bij een fout stopt de deployment"
+    remote "bash ~/flask_deploy/repo/scripts/unit_tests.sh"
     stap "Beide applicaties starten in de venv"
     remote "bash ~/flask_deploy/repo/scripts/deploy_venv_apps.sh"
 else
@@ -73,6 +77,8 @@ else
     # Lokaal script via SSH uitvoeren (CR's verwijderen voor het geval Windows CRLF gebruikte)
     tr -d '\r' < "$REPO_ROOT/scripts/prep_docker.sh" | remote "bash -s"
     ophalen
+    stap "Unit tests (unittest) - bij een fout stopt de deployment"
+    remote "bash ~/flask_deploy/repo/scripts/unit_tests.sh"
     stap "Images bouwen en containers vervangen"
     remote "bash ~/flask_deploy/repo/scripts/deploy_docker_apps.sh"
 fi
