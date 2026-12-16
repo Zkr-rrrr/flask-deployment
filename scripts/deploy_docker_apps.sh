@@ -107,5 +107,5 @@ $DOCKER image prune -f >/dev/null || true
 
 log "Deployment voltooid. Actieve containers:"
 $DOCKER ps --filter "name=flask-app" --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
-log "Intern:  http://10.123.0.254:5050  en  http://10.123.0.254:5555"
-log "Extern:  http://<extern IP router-1>:50505  en  :55555"
+log "Intern:  http://10.123.0.254:5051  en  http://10.123.0.254:5556  (venv blijft op 5050/5555)"
+log "Extern:  http://<extern IP router-1>:50506  en  :55556"
