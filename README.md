@@ -146,6 +146,7 @@ CML-lab (importeerbaar): [`cml/Flask_Deployment_CML_lab.yaml`](cml/Flask_Deploym
 | `... static tcp 10.123.0.254 5555 interface Ethernet0/0 55555` | flask_app_login (venv) |
 | `... static tcp 10.123.0.254 5051 interface Ethernet0/0 50506` | flask-app (Docker, container 5050) |
 | `... static tcp 10.123.0.254 5556 interface Ethernet0/0 55556` | flask-app-login (Docker, container 5555) |
+| `... static tcp 10.123.0.254 8080 interface Ethernet0/0 8080` | Jenkins-webinterface (CI/CD) |
 
 ---
 
@@ -347,6 +348,37 @@ Uitvoer: één `.` per geslaagde test, `F` bij een fout, `E` bij een crash.
 **CI in de deployment:** `client/deploy.sh` voert `scripts/unit_tests.sh` uit **vóór** de apps
 gestart of de images gebouwd worden. Faalt één test, dan stopt de deployment (`set -e`) en blijft
 de vorige versie draaien.
+
+### CI/CD-pipeline met Jenkins
+
+Jenkins draait als container **`jenkins`** op ubuntu-te (`--restart unless-stopped`, gegevens in
+volume `jenkins_home`). De stappen staan in de **`Jenkinsfile`** van deze repo:
+
+`Checkout → Unit tests → Build images → Deploy → Test`
+
+| | |
+|---|---|
+| Webinterface (vanaf de pc) | **`http://<router-IP>:8080`** (router-1: Static PAT 8080 → 10.123.0.254:8080 → container 8080) |
+| Intern | `http://10.123.0.254:8080` |
+| Job | `flask-deployment` (wordt automatisch aangemaakt, haalt de Jenkinsfile van GitHub) |
+| Starten | knop **Build Now**, of automatisch: Jenkins controleert GitHub elke 2 minuten (*pollSCM*) |
+| Resultaat | **Stage View**: één kolom per stap, groen = OK, rood = fout · **Console Output** = volledig log |
+| Deploy | dezelfde containers als deel 2: `flask-app` (5051 → extern 50506), `flask-app-login` (5556 → extern 55556) |
+
+```bash
+# installeren / opnieuw starten (op ubuntu-te)
+bash ~/flask_deploy/repo/scripts/install_jenkins.sh
+# eerste keer: wachtwoord om Jenkins te ontgrendelen
+sudo docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+# status en log
+sudo docker ps --filter name=jenkins
+sudo docker logs --tail 30 jenkins
+```
+Eerste keer in de browser: wachtwoord plakken → **Select plugins to install** → **None** → **Install**
+(de nodige plugins zitten al in het image) → eigen admin-account aanmaken → *Save and Finish*.
+
+Faalt een stap (bv. een unit test), dan wordt die stap **rood** en stopt de pipeline: de vorige
+containers blijven draaien.
 
 Uitgebreide procedure en resultaten: [`docs/TESTS.md`](docs/TESTS.md).
 Reflectievragen: [`docs/REFLECTIE.md`](docs/REFLECTIE.md).

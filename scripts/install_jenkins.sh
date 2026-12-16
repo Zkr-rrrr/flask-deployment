@@ -3,8 +3,8 @@
 # Jenkins installeren OP DE SERVER (ubuntu-te), als Docker-container.
 #   - bouwt het image flask-jenkins uit jenkins/Dockerfile (Jenkins + Docker-client + Python)
 #   - start de container "jenkins" met --restart unless-stopped
-#   - webinterface: serverpoort 80 -> container 8080
-#     router-1 heeft al Static PAT  <router-IP>:8080 -> 10.123.0.254:80
+#   - webinterface: serverpoort 8080 -> container 8080
+#     router-1 heeft Static PAT  <router-IP>:8080 -> 10.123.0.254:8080
 #     => vanaf de pc:  http://<router-IP>:8080
 #   - Jenkins gebruikt de Docker van de server via /var/run/docker.sock
 #   - de pipeline-job "flask-deployment" wordt automatisch aangemaakt (init.groovy.d)
@@ -16,7 +16,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="${REPO_DIR:-$(dirname "$SCRIPT_DIR")}"
 BASE_DIR="${BASE_DIR:-$HOME/flask_deploy}"
 REPO_URL="${REPO_URL:-$(git -C "$REPO_DIR" remote get-url origin 2>/dev/null || echo https://github.com/Zkr-rrrr/flask-deployment.git)}"
-HOSTPOORT="${JENKINS_PORT:-80}"
+HOSTPOORT="${JENKINS_PORT:-8080}"
 DOCKER="sudo -n docker"
 
 log()  { printf '[JENKINS] %s\n' "$*"; }

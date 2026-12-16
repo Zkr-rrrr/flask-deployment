@@ -35,6 +35,7 @@ ip nat inside source static tcp 10.123.0.254 5050 interface Ethernet0/0 50505
 ip nat inside source static tcp 10.123.0.254 5555 interface Ethernet0/0 55555
 ip nat inside source static tcp 10.123.0.254 5051 interface Ethernet0/0 50506
 ip nat inside source static tcp 10.123.0.254 5556 interface Ethernet0/0 55556
+ip nat inside source static tcp 10.123.0.254 8080 interface Ethernet0/0 8080
 !
 ! --- Default route via de DHCP-gateway ---------------------------------------------
 ip route 0.0.0.0 0.0.0.0 dhcp
