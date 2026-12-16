@@ -16,6 +16,102 @@ toont het **versienummer**, de **deploymentmodus** (`venv` / `docker`) en de **h
 
 ---
 
+## ▶ Snel starten – zo lanceer je alles
+
+> Alle commando's met `./client/...` voer je uit in **Git Bash op de Windows-pc**, in de map van
+> deze repository. Commando's met `sudo`, `ss`, `docker` … voer je uit **op ubuntu-te** (via SSH).
+
+### A. Elke keer dat je begint
+
+1. **VMware** openen → de **CML Free**-VM starten → in de browser naar CML → het lab **starten**.
+2. **1 à 2 minuten wachten** tot alle nodes groen zijn en ubuntu-te volledig opgestart is.
+3. **Git Bash** openen en naar de repository gaan:
+   ```bash
+   cd ~/Documents/repositoriy/flask-deployment
+   git pull
+   ```
+4. **Verbinding testen** (SSH naar ubuntu-te via Static PAT, poort **2222**):
+   ```bash
+   ssh -p 2222 cisco@192.168.45.134
+   ```
+   - Zonder `-p 2222` kom je op **router-1** (poort 22) in plaats van op de server.
+   - Werkt het niet? Console van router-1 → `show ip interface brief` → klopt het IP van
+     `Ethernet0/0` nog met `ROUTER_IP` in `client/deploy.conf`?
+
+Na een herstart van het lab komen de apps **vanzelf** terug (systemd-services of Docker
+`--restart unless-stopped`). Controle vanaf de pc:
+
+```bash
+curl http://192.168.45.134:50505/health
+curl http://192.168.45.134:55555/health
+```
+
+### B. Deployen
+
+| Wat | Commando (Git Bash op de pc) | Duur |
+|---|---|---|
+| Deel 1 – venv (systemd) | `./client/deploy.sh venv` | ± 20–30 s |
+| Deel 2 – Docker | `./client/deploy.sh docker` | ± 2 min (eerste keer ± 10 min) |
+| Alleen de tests | `./client/test_extern.sh` | ± 10 s |
+
+Elke deploy doet alles zelf: verbinding → code uit GitHub → prep-script → oude versie stoppen →
+nieuwe versie starten → interne + externe test. Het log komt in `docs/testresultaten/`.
+De ene modus stopt automatisch de andere (dezelfde poorten 5050/5555).
+
+### C. Van nul beginnen (nieuw lab of nieuwe server)
+
+1. Router-1: configuratie uit [`router/router-1_nat.txt`](router/router-1_nat.txt) plakken → `write memory`.
+   De External Connector moet op **System Bridge** staan (niet NAT), anders is de router niet
+   bereikbaar vanaf de pc.
+2. Nieuw extern IP opzoeken (`show ip interface brief`) en invullen in `client/deploy.conf`.
+3. Eenmalig SSH-sleutel + sudo zonder wachtwoord: `./client/setup_ssh.sh`
+4. `./client/deploy.sh venv` (en/of `./client/deploy.sh docker`).
+
+### D. Demo: automatisch herstarten na een kill (zonder menselijke tussenkomst)
+
+**venv-modus** (op ubuntu-te):
+```bash
+systemctl show -p MainPID -p NRestarts flask_app flask_app_login   # PID's noteren
+sudo kill -9 $(systemctl show -p MainPID --value flask_app) $(systemctl show -p MainPID --value flask_app_login)
+sleep 5
+systemctl show -p ActiveState -p MainPID -p NRestarts flask_app flask_app_login   # nieuwe PID's, NRestarts +1
+curl -s localhost:5050/health; curl -s localhost:5555/health
+```
+Dit werkt dankzij `Restart=always` in `/etc/systemd/system/flask_app.service`
+(`systemctl cat flask_app`).
+
+**Docker-modus** (op ubuntu-te):
+```bash
+sudo kill -9 $(sudo docker inspect -f '{{.State.Pid}}' flask-app flask-app-login)
+sleep 5
+sudo docker ps            # beide containers weer "Up"
+sudo docker inspect -f '{{.Name}} herstarts={{.RestartCount}}' flask-app flask-app-login
+```
+
+### E. Handige commando's tijdens de demo (op ubuntu-te)
+
+| Wat | venv-modus | Docker-modus |
+|---|---|---|
+| Draait het? | `systemctl status flask_app` | `sudo docker ps` |
+| Welke poort / PID? | `ss -lntp \| grep -E '5050\|5555'` | `sudo docker port flask-app` |
+| Logs | `tail -f ~/flask_deploy/logs/flask_app.log` · `journalctl -u flask_app` | `sudo docker logs -f flask-app` |
+| Eén app stoppen | `sudo systemctl stop flask_app` (een `kill` helpt niet: systemd herstart hem) | `sudo docker stop flask-app` |
+| Weer starten | `sudo systemctl start flask_app` | `sudo docker start flask-app` |
+| Welke versie draait? | `git -C ~/flask_deploy/repo log -1 --oneline` | `sudo docker images flask-app` (tag = commit-ID) |
+
+Namen: **systemd-services** `flask_app` / `flask_app_login` (underscore),
+**Docker-containers en images** `flask-app` / `flask-app-login` (streepje),
+volume `flask-login-data`.
+
+### F. Alles stoppen
+
+```bash
+bash ~/flask_deploy/repo/scripts/stop_venv_apps.sh          # venv-services stoppen en uitschakelen
+sudo docker rm -f flask-app flask-app-login                  # Docker-containers verwijderen
+```
+
+---
+
 ## Netwerktopologie (CML Free)
 
 ```
@@ -61,7 +157,7 @@ flask-deployment/
 │   └── .dockerignore
 ├── scripts/                    # draaien OP DE SERVER (ubuntu-te)
 │   ├── prep_venv.sh            # deel 1: pakketten, folders, venv, dependencies
-│   ├── deploy_venv_apps.sh     # deel 1: oude versie stoppen, beide apps starten (nohup)
+│   ├── deploy_venv_apps.sh     # deel 1: oude versie stoppen, beide apps als systemd-service starten
 │   ├── stop_venv_apps.sh
 │   ├── prep_docker.sh          # deel 2: folders, Docker installeren/activeren/testen
 │   ├── deploy_docker_apps.sh   # deel 2: build, oude containers vervangen, nieuwe starten
@@ -143,14 +239,17 @@ Wat er automatisch gebeurt (vanaf de pc, via SSH op `<router-IP>:2222`):
 1. **laatste versie ophalen** uit GitHub → `~/flask_deploy/repo` (`git clone` of `fetch` + `reset --hard`)
 2. **prep-script** `scripts/prep_venv.sh`: git/python3/python3-venv installeren indien nodig,
    folders aanmaken, venv aanmaken in `~/flask_deploy/venv`, `pip install -r requirements.txt`, controle
-3. **beide apps starten** met `scripts/deploy_venv_apps.sh`: vorige versie stoppen (PID-bestand),
-   `nohup .../venv/bin/python app.py > log 2>&1 &`, wachten tot `/health` antwoordt
+3. **beide apps starten** met `scripts/deploy_venv_apps.sh`: vorige versie stoppen, per app een
+   systemd-service schrijven (`/etc/systemd/system/<app>.service`, `ExecStart=.../venv/bin/python app.py`,
+   `Restart=always`, uitvoer naar het logbestand), `systemctl enable` + `restart`, wachten tot `/health` antwoordt.
+   Gevolg: de apps starten opnieuw na een `kill`, na het sluiten van SSH en na een reboot.
 4. **interne test** op de server en **externe test** vanaf de pc
 
 Handmatig op de server (ter controle):
 
 ```bash
 ss -lntp | grep -E ':(5050|5555)'
+systemctl status flask_app flask_app_login
 tail -f ~/flask_deploy/logs/flask_app.log
 bash ~/flask_deploy/repo/scripts/stop_venv_apps.sh
 ```
