@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # =============================================================================
 # DEEL 2 - Beide Flask-applicaties deployen als Docker-containers
-#   1. venv-versies uit deel 1 stoppen (poorten vrijmaken)
+# De containers draaien NAAST de venv-versies uit deel 1 (die blijven op 5050/5555):
+#   flask-app        hostpoort 5051 -> containerpoort 5050
+#   flask-app-login  hostpoort 5556 -> containerpoort 5555
+#   1. (geen venv-apps stoppen: ze gebruiken andere hostpoorten)
 #   2. per applicatie het Docker-image bouwen (tag latest + git-commit)
 #   3. de vorige container stoppen en verwijderen
 #   4. de nieuwe container starten met port mapping en restart policy
@@ -15,7 +18,8 @@ REPO_DIR="${REPO_DIR:-$(dirname "$SCRIPT_DIR")}"
 BASE_DIR="${BASE_DIR:-$HOME/flask_deploy}"
 
 # map:container:hostpoort:containerpoort
-APPS=("flask_app:flask-app:5050:5050" "flask_app_login:flask-app-login:5555:5555")
+# Hostpoorten 5051/5556 zodat de venv-versies (5050/5555) tegelijk kunnen blijven draaien.
+APPS=("flask_app:flask-app:5051:5050" "flask_app_login:flask-app-login:5556:5555")
 LOGIN_VOLUME="flask-login-data"
 
 log()  { printf '[DEPLOY-DOCKER] %s\n' "$*"; }
@@ -36,22 +40,12 @@ if [[ ! -s "$SECRET_FILE" ]]; then
     chmod 600 "$SECRET_FILE"
 fi
 
-# --- 1. venv-versies uit deel 1 stoppen -----------------------------------------
+# --- 1. venv-versies uit deel 1 blijven draaien ----------------------------------
+# De containers krijgen andere hostpoorten (5051/5556), dus venv (5050/5555) en Docker
+# draaien tegelijk. Er wordt hier niets van deel 1 gestopt.
 for naam in flask_app flask_app_login; do
-    # systemd-service uit deel 1 stoppen en uitschakelen (anders herstart ze en bezet ze de poort)
-    if [[ -f "/etc/systemd/system/$naam.service" ]] && systemctl is-enabled --quiet "$naam" 2>/dev/null; then
-        log "venv-service $naam stoppen en uitschakelen..."
-        sudo -n systemctl disable --now "$naam" >/dev/null 2>&1 || true
-    fi
-    pidfile="$BASE_DIR/run/$naam.pid"
-    if [[ -f "$pidfile" ]]; then
-        pid="$(cat "$pidfile" 2>/dev/null || true)"
-        if [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
-            log "venv-versie van $naam stoppen (PID $pid) om de poort vrij te maken..."
-            kill "$pid" 2>/dev/null || true
-            sleep 2
-        fi
-        rm -f "$pidfile"
+    if systemctl is-active --quiet "$naam" 2>/dev/null; then
+        log "venv-service $naam blijft draaien (eigen poort)."
     fi
 done
 

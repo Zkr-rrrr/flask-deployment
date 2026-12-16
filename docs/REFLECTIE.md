@@ -53,29 +53,30 @@ dit en installeren wat ontbreekt.
 
 ## 4. Hoe verloopt het netwerkverkeer van een externe client tot de Flask-applicatie in een container?
 
-Voorbeeld: de browser op de pc opent `http://<router-IP>:50505`.
+Voorbeeld: de browser op de pc opent `http://<router-IP>:50506` (Docker-versie van flask_app;
+de venv-versie draait tegelijk op `:50505`).
 
-1. **Externe client → router-1**: TCP-pakket naar `<router-IP>:50505` (extern adres op Ethernet0/0,
+1. **Externe client → router-1**: TCP-pakket naar `<router-IP>:50506` (extern adres op Ethernet0/0,
    via de External Connector / System Bridge).
 2. **router-1 – Static PAT**: de regel
-   `ip nat inside source static tcp 10.123.0.254 5050 interface Ethernet0/0 50505` vertaalt de
-   bestemming naar `10.123.0.254:5050` (`ip nat outside` → `ip nat inside`). Het pakket gaat via
+   `ip nat inside source static tcp 10.123.0.254 5051 interface Ethernet0/0 50506` vertaalt de
+   bestemming naar `10.123.0.254:5051` (`ip nat outside` → `ip nat inside`). Het pakket gaat via
    Ethernet0/1 en SW2 naar ubuntu-te.
-3. **Serverpoort – ubuntu-te:5050**: Docker heeft voor `-p 5050:5050` NAT-regels (iptables DNAT)
-   aangemaakt en docker-proxy luistert op poort 5050 van de server.
+3. **Serverpoort – ubuntu-te:5051**: Docker heeft voor `-p 5051:5050` NAT-regels (iptables DNAT)
+   aangemaakt en docker-proxy luistert op poort 5051 van de server.
 4. **Containerpoort**: het verkeer wordt doorgestuurd via de bridge `docker0` naar het interne
    IP van de container (bv. `172.17.0.2:5050`).
 5. **Flask**: de app luistert in de container op `0.0.0.0:5050` en beantwoordt het verzoek.
 
 Het antwoord volgt dezelfde weg terug; router-1 vertaalt het bronadres opnieuw naar
-`<router-IP>:50505` (zichtbaar met `show ip nat translations`).
+`<router-IP>:50506` (zichtbaar met `show ip nat translations`).
 
 ```
-pc ──► router-1 :50505 ──(Static PAT)──► 10.123.0.254:5050 ──(Docker -p)──► container :5050 ──► Flask
+pc ──► router-1 :50506 ──(Static PAT)──► 10.123.0.254:5051 ──(Docker -p 5051:5050)──► container :5050 ──► Flask
 ```
 
-Bij de venv-versie valt stap 4 weg: Flask luistert rechtstreeks op poort 5050 van de server.
-Voor flask_app_login is het pad hetzelfde met `55555 → 5555 → 5555`.
+Bij de venv-versie (`:50505 → 10.123.0.254:5050`) valt stap 4 weg: Flask luistert rechtstreeks op
+poort 5050 van de server. Voor flask_app_login: Docker `55556 → 5556 → 5555`, venv `55555 → 5555`.
 
 ## 5. Welke deploymentmethode is het meest geschikt om meerdere applicaties op verschillende servers te deployen?
 

@@ -65,11 +65,14 @@ stop_vorige() {
         rm -f "$pidfile"
     fi
 
-    # Een Docker-container uit deel 2 met dezelfde naam zou de poort bezetten
-    local container="${naam//_/-}"
-    if command -v docker >/dev/null 2>&1 && [[ -n "$(sudo -n docker ps -aq --filter "name=^${container}$" 2>/dev/null)" ]]; then
-        log "$naam: Docker-container '$container' verwijderen om poort $poort vrij te maken..."
-        sudo -n docker rm -f "$container" >/dev/null
+    # De Docker-containers uit deel 2 draaien op 5051/5556 en blijven staan.
+    # Enkel een (oude) container die toch DEZE poort publiceert, wordt verwijderd.
+    if command -v docker >/dev/null 2>&1; then
+        local ids; ids="$(sudo -n docker ps -q --filter "publish=$poort" 2>/dev/null || true)"
+        if [[ -n "$ids" ]]; then
+            log "$naam: oude Docker-container op poort $poort verwijderen..."
+            sudo -n docker rm -f $ids >/dev/null
+        fi
     fi
 
     sleep 1

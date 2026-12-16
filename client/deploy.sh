@@ -7,7 +7,7 @@
 #       2. prep-script uitvoeren            (scripts/prep_venv.sh)
 #       3. beide apps starten in de venv     (scripts/deploy_venv_apps.sh)
 #
-#   ./client/deploy.sh docker [ROUTER_IP]   -> DEEL 2: Docker
+#   ./client/deploy.sh docker [ROUTER_IP]   -> DEEL 2: Docker (draait NAAST venv: hostpoorten 5051/5556)
 #       1. prep-script uitvoeren            (scripts/prep_docker.sh)
 #       2. laatste versie ophalen uit GitHub
 #       3. images bouwen, oude containers stoppen/verwijderen, nieuwe starten
@@ -78,12 +78,17 @@ else
 fi
 
 stap "Interne test op de server"
-remote "bash ~/flask_deploy/repo/scripts/test_intern.sh" || true
+remote "bash ~/flask_deploy/repo/scripts/test_intern.sh 127.0.0.1 $MODE" || true
 
 stap "Externe test vanaf deze pc"
-"$CLIENT_DIR/test_extern.sh" "$ROUTER_IP" || true
+"$CLIENT_DIR/test_extern.sh" "$ROUTER_IP" "$MODE" || true
 
 stap "Klaar in $((SECONDS - START)) s"
-info "flask_app:       http://$ROUTER_IP:$EXT_PORT_APP"
-info "flask_app_login: http://$ROUTER_IP:$EXT_PORT_LOGIN"
+if [[ "$MODE" == "venv" ]]; then
+    info "flask_app (venv):       http://$ROUTER_IP:$EXT_PORT_APP"
+    info "flask_app_login (venv): http://$ROUTER_IP:$EXT_PORT_LOGIN"
+else
+    info "flask_app (docker):       http://$ROUTER_IP:$EXT_PORT_APP_DOCKER"
+    info "flask_app_login (docker): http://$ROUTER_IP:$EXT_PORT_LOGIN_DOCKER"
+fi
 info "Log: $LOGFILE"

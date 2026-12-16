@@ -4,10 +4,12 @@ Geautomatiseerde, reproduceerbare deployment van twee Flask-applicaties vanuit G
 naar een Ubuntu-server in **CML Free**, eerst met een **Python venv** (deel 1) en daarna
 met **Docker-containers** (deel 2).
 
-| Applicatie | Beschrijving | Poort server | Extern (Static PAT) |
+**venv (deel 1) en Docker (deel 2) draaien tegelijk**, elk op eigen poorten:
+
+| Applicatie | Beschrijving | venv: server → extern | Docker: server → container · extern |
 |---|---|---|---|
-| `flask_app` | Datum, tijd, actueel weer (Open-Meteo API) en kaart van Brussel | 5050 | `<router-IP>:50505` |
-| `flask_app_login` | Signup, login, dashboard, wachtwoord wijzigen, logout (SQLite) | 5555 | `<router-IP>:55555` |
+| `flask_app` | Datum, tijd, actueel weer (Open-Meteo API) en kaart van Brussel | 5050 → `<router-IP>:50505` | 5051 → 5050 · `<router-IP>:50506` |
+| `flask_app_login` | Signup, login, dashboard, wachtwoord wijzigen, logout (SQLite) | 5555 → `<router-IP>:55555` | 5556 → 5555 · `<router-IP>:55556` |
 
 Beide apps hebben een `/health`-route (JSON met naam, versie en deploymentmodus) die de
 scripts gebruiken om te controleren of een deployment gelukt is. De footer van elke pagina
@@ -42,9 +44,12 @@ Na een herstart van het lab komen de apps **vanzelf** terug (systemd-services of
 `--restart unless-stopped`). Controle vanaf de pc:
 
 ```bash
-curl http://192.168.45.134:50505/health
-curl http://192.168.45.134:55555/health
+curl http://192.168.45.134:50505/health   # flask_app       venv
+curl http://192.168.45.134:55555/health   # flask_app_login venv
+curl http://192.168.45.134:50506/health   # flask_app       Docker
+curl http://192.168.45.134:55556/health   # flask_app_login Docker
 ```
+Het veld `"mode"` toont `venv` of `docker`.
 
 ### B. Deployen
 
@@ -56,7 +61,8 @@ curl http://192.168.45.134:55555/health
 
 Elke deploy doet alles zelf: verbinding → code uit GitHub → prep-script → oude versie stoppen →
 nieuwe versie starten → interne + externe test. Het log komt in `docs/testresultaten/`.
-De ene modus stopt automatisch de andere (dezelfde poorten 5050/5555).
+De twee modi **draaien tegelijk** en raken elkaar niet: venv gebruikt 5050/5555, Docker 5051/5556.
+Voer dus beide uit om de vier apps te hebben (`venv` en daarna `docker`).
 
 ### C. Van nul beginnen (nieuw lab of nieuwe server)
 
@@ -93,7 +99,7 @@ sudo docker inspect -f '{{.Name}} herstarts={{.RestartCount}}' flask-app flask-a
 | Wat | venv-modus | Docker-modus |
 |---|---|---|
 | Draait het? | `systemctl status flask_app` | `sudo docker ps` |
-| Welke poort / PID? | `ss -lntp \| grep -E '5050\|5555'` | `sudo docker port flask-app` |
+| Welke poort / PID? | `ss -lntp \| grep -E '5050\|5555'` | `sudo docker port flask-app` (→ `0.0.0.0:5051`) |
 | Logs | `tail -f ~/flask_deploy/logs/flask_app.log` · `journalctl -u flask_app` | `sudo docker logs -f flask-app` |
 | Eén app stoppen | `sudo systemctl stop flask_app` (een `kill` helpt niet: systemd herstart hem) | `sudo docker stop flask-app` |
 | Weer starten | `sudo systemctl start flask_app` | `sudo docker start flask-app` |
@@ -137,7 +143,9 @@ CML-lab (importeerbaar): [`cml/Flask_Deployment_CML_lab.yaml`](cml/Flask_Deploym
 | `ip nat inside source list NAT_INSIDE interface Ethernet0/0 overload` | **Dynamic NAT (PAT)**: interne hosts naar internet (apt, pip, GitHub, Docker Hub, weer-API) |
 | `... static tcp 10.123.0.254 22 interface Ethernet0/0 2222` | SSH naar ubuntu-te voor de automatisering |
 | `... static tcp 10.123.0.254 5050 interface Ethernet0/0 50505` | flask_app (5050 is gereserveerd in CML) |
-| `... static tcp 10.123.0.254 5555 interface Ethernet0/0 55555` | flask_app_login |
+| `... static tcp 10.123.0.254 5555 interface Ethernet0/0 55555` | flask_app_login (venv) |
+| `... static tcp 10.123.0.254 5051 interface Ethernet0/0 50506` | flask-app (Docker, container 5050) |
+| `... static tcp 10.123.0.254 5556 interface Ethernet0/0 55556` | flask-app-login (Docker, container 5555) |
 
 ---
 
@@ -267,13 +275,13 @@ bash ~/flask_deploy/repo/scripts/stop_venv_apps.sh
    nodig, `systemctl enable --now docker`, controle met `docker info` en `docker run --rm hello-world`
 2. **laatste versie ophalen** uit GitHub
 3. `scripts/deploy_docker_apps.sh`:
-   - venv-versies uit deel 1 stoppen (poorten vrijmaken)
+   - de venv-versies uit deel 1 blijven draaien (Docker gebruikt hostpoorten 5051/5556)
    - **images bouwen**: `flask-app:latest` en `flask-app-login:latest` (+ tag met de git-commit)
    - **vorige containers stoppen en verwijderen**
    - **nieuwe containers starten** met port mapping en `--restart unless-stopped`:
      ```bash
-     docker run -d --name flask-app       --restart unless-stopped -p 5050:5050 flask-app:latest
-     docker run -d --name flask-app-login --restart unless-stopped -p 5555:5555 \
+     docker run -d --name flask-app       --restart unless-stopped -p 5051:5050 flask-app:latest
+     docker run -d --name flask-app-login --restart unless-stopped -p 5556:5555 \
                 -v flask-login-data:/data flask-app-login:latest
      ```
    - controle via `/health`, oude image-lagen opruimen
@@ -295,7 +303,7 @@ git commit -am "flask_app versie 1.1" && git push
 # 2. opnieuw deployen
 ./client/deploy.sh docker
 # 3. controleren: footer en /health tonen versie 1.1
-curl http://<router-IP>:50505/health
+curl http://<router-IP>:50506/health
 ```
 
 Accounts in `flask_app_login` blijven bewaard, omdat `login.db` in het Docker-volume
@@ -309,7 +317,7 @@ Accounts in `flask_app_login` blijven bewaard, omdat `login.db` in het Docker-vo
 |---|---|
 | Server (ubuntu-te) | `bash ~/flask_deploy/repo/scripts/test_intern.sh` |
 | Interne client (client-1, Alpine) | `wget -qO- http://10.123.0.254:5050/health` · `lynx http://10.123.0.254:5555` |
-| Extern (Windows-pc) | `./client/test_extern.sh` of in de browser `http://<router-IP>:50505` en `:55555` |
+| Extern (Windows-pc) | `./client/test_extern.sh` (beide modi) of in de browser `http://<router-IP>:50505`, `:55555` (venv), `:50506`, `:55556` (Docker) |
 | Router-1 | `show ip nat translations` · `show ip nat statistics` |
 
 Uitgebreide procedure en resultaten: [`docs/TESTS.md`](docs/TESTS.md).
@@ -324,7 +332,7 @@ Reflectievragen: [`docs/REFLECTIE.md`](docs/REFLECTIE.md).
 | `Geen SSH zonder wachtwoord` | `./client/setup_ssh.sh <router-IP>` (opnieuw na het herbouwen van ubuntu-te) |
 | Timeout op `<router-IP>:2222` | NAT-regels op router-1 controleren (`show run \| i nat`), extern IP gewijzigd (DHCP)? |
 | `pip`/`apt`/`docker pull` faalt | Internet via NAT: op ubuntu-te `ping 8.8.8.8`, op router-1 `show ip nat translations` |
-| Poort 5050/5555 bezet | De scripts stoppen de andere modus automatisch; anders `ss -lntp \| grep 5050` |
+| Poort bezet | venv = 5050/5555, Docker = 5051/5556; controleer met `ss -lntp \| grep -E '505|555'` |
 | Weer niet beschikbaar | De server heeft geen internet of DNS; de rest van de pagina werkt wel |
 
 > Flask draait hier met de ingebouwde ontwikkelserver: prima voor het lab, niet voor productie

@@ -26,10 +26,15 @@ ip nat inside source list NAT_INSIDE interface Ethernet0/0 overload
 !     extern poort  -> intern IP:poort      dienst
 !     2222          -> 10.123.0.254:22      SSH (automatische deployment vanaf de pc)
 !     50505         -> 10.123.0.254:5050    flask_app        (5050 is gereserveerd in CML)
-!     55555         -> 10.123.0.254:5555    flask_app_login  (NIEUW)
+!     55555         -> 10.123.0.254:5555    flask_app_login  (venv, deel 1)
+!     50506         -> 10.123.0.254:5051    flask-app        (Docker, deel 2 -> container 5050)
+!     55556         -> 10.123.0.254:5556    flask-app-login  (Docker, deel 2 -> container 5555)
+!     venv en Docker draaien TEGELIJK, daarom elk een eigen poort.
 ip nat inside source static tcp 10.123.0.254 22   interface Ethernet0/0 2222
 ip nat inside source static tcp 10.123.0.254 5050 interface Ethernet0/0 50505
 ip nat inside source static tcp 10.123.0.254 5555 interface Ethernet0/0 55555
+ip nat inside source static tcp 10.123.0.254 5051 interface Ethernet0/0 50506
+ip nat inside source static tcp 10.123.0.254 5556 interface Ethernet0/0 55556
 !
 ! --- Default route via de DHCP-gateway ---------------------------------------------
 ip route 0.0.0.0 0.0.0.0 dhcp
