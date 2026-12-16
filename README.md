@@ -97,6 +97,7 @@ sudo docker inspect -f '{{.Name}} herstarts={{.RestartCount}}' flask-app flask-a
 | Logs | `tail -f ~/flask_deploy/logs/flask_app.log` · `journalctl -u flask_app` | `sudo docker logs -f flask-app` |
 | Eén app stoppen | `sudo systemctl stop flask_app` (een `kill` helpt niet: systemd herstart hem) | `sudo docker stop flask-app` |
 | Weer starten | `sudo systemctl start flask_app` | `sudo docker start flask-app` |
+| Database bekijken | `sqlite3 -header -column ~/flask_deploy/data/login.db "SELECT id, username, account_created, num_logins FROM users;"` | `sudo docker exec flask-app-login python -c "import sqlite3; [print(r) for r in sqlite3.connect('/data/login.db').execute('SELECT id, username, num_logins FROM users')]"` |
 | Welke versie draait? | `git -C ~/flask_deploy/repo log -1 --oneline` | `sudo docker images flask-app` (tag = commit-ID) |
 
 Namen: **systemd-services** `flask_app` / `flask_app_login` (underscore),

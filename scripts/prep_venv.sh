@@ -31,6 +31,7 @@ ontbrekend=()
 command -v git     >/dev/null 2>&1 || ontbrekend+=(git)
 command -v curl    >/dev/null 2>&1 || ontbrekend+=(curl)
 command -v python3 >/dev/null 2>&1 || ontbrekend+=(python3)
+command -v sqlite3 >/dev/null 2>&1 || ontbrekend+=(sqlite3)   # om login.db te bekijken
 if command -v python3 >/dev/null 2>&1; then
     # python3-venv ontbreekt vaak op Ubuntu: ensurepip is dan niet beschikbaar.
     python3 -c 'import ensurepip, venv' >/dev/null 2>&1 || ontbrekend+=(python3-venv python3-pip)
@@ -41,8 +42,10 @@ fi
 if ((${#ontbrekend[@]})); then
     log "Installeren: ${ontbrekend[*]}"
     sudo -n true 2>/dev/null || fail "sudo vraagt een wachtwoord. Voer eerst client/setup_ssh.sh uit (of sudo handmatig)."
-    sudo -n apt-get update -qq
-    sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${ontbrekend[@]}"
+    # Lock::Timeout: wachten als unattended-upgrades (na een reboot) apt nog bezet houdt
+    sudo -n apt-get -o DPkg::Lock::Timeout=600 update -qq
+    sudo -n env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 install -y -qq "${ontbrekend[@]}"
+    sudo -n apt-get clean   # kleine root-schijf: gedownloade .deb-bestanden opruimen
 else
     log "Alle pakketten zijn aanwezig."
 fi
